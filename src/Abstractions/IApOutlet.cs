@@ -5,9 +5,8 @@ using System.Text;
 using Crestron.SimplSharp;
 using PepperDash.Core;
 using PepperDash.Essentials.Core;
-using PepperDash_Essentials_Core.Devices;
 
-namespace ApcEpi.Abstractions
+namespace PepperDash.Essentials.Plugins
 {
     public interface IApOutlet : IOnline, IHasPowerCycle
     {

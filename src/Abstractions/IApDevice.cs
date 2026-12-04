@@ -1,7 +1,7 @@
 ﻿using PepperDash.Core;
 using PepperDash.Essentials.Core;
 
-namespace ApcEpi.Abstractions
+namespace PepperDash.Essentials.Plugins
 {
     public interface IApDevice : IKeyName, IOnline, ICommunicationMonitor, IHasFeedback 
     {

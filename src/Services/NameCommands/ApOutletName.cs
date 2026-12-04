@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace ApcEpi.Services.NameCommands
+namespace PepperDash.Essentials.Plugins
 {
     public class ApOutletNameCommands
     {

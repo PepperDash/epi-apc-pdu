@@ -1,6 +1,14 @@
+![PepperDash Essentials](https://img.shields.io/badge/PepperDash%20Essentials-≥%20v3.3.1-blue)
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)
+![Crestron](https://img.shields.io/badge/Crestron-4--Series-lightgrey)
+
 # PepperDash Apc Plugin
 
 > The APC plugin endeavors to provide device control and routing over Apc Type Power devices.
+
+## Minimum Essentials Framework Versions
+
+- 3.3.1 (Essentials v3, .NET 8, 4-Series processors only). 3-Series support was dropped in the v3 migration; use a 1.x release of this plugin for Essentials v1.
 
 ## Types
 

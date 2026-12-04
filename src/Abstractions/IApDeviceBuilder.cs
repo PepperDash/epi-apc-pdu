@@ -6,11 +6,9 @@ using Crestron.SimplSharp;
 using PepperDash.Core;
 using PepperDash.Essentials.Core;
 using PepperDash.Essentials.Core.Queues;
-using PepperDash_Essentials_Core.Devices;
-using ApcEpi.Config;
 
 
-namespace ApcEpi.Abstractions
+namespace PepperDash.Essentials.Plugins
 {
     public interface IApDeviceBuilder : IKeyName
     {

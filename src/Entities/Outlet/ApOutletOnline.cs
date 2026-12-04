@@ -3,7 +3,7 @@ using Crestron.SimplSharp;
 using PepperDash.Core;
 using PepperDash.Essentials.Core;
 
-namespace ApcEpi.Entities.Outlet
+namespace PepperDash.Essentials.Plugins
 {
     public class ApOutletOnline : IOnline, IKeyName
     {

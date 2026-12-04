@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace ApcEpi.Services.PowerCommands
+namespace PepperDash.Essentials.Plugins
 {
     public class ApOutletPowerCommands
     {

@@ -1,6 +1,6 @@
 using PepperDash.Essentials.Core;
 
-namespace ApcEpi.Abstractions
+namespace PepperDash.Essentials.Plugins
 {
     public interface IOutletName : IApDevice
     {

@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace ApcEpi.Services.StatusCommands
+namespace PepperDash.Essentials.Plugins
 {
     public class ApOutletStatusCommands
     {

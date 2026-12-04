@@ -7,7 +7,7 @@ using Crestron.SimplSharpPro;
 using Newtonsoft.Json;
 using PepperDash.Core;
 
-namespace ApcEpi.Config
+namespace PepperDash.Essentials.Plugins
 {
     public class ApDeviceConfig
     {

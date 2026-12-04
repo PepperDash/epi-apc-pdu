@@ -10,7 +10,7 @@ using PepperDash.Essentials.Core.Devices;
 using PepperDash.Essentials.Core.Queues;
 
 
-namespace ApcEpi.Messages
+namespace PepperDash.Essentials.Plugins
 {
     public class ConnectionQueueMessage : IQueueMessage
     {
