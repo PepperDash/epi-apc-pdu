@@ -1,6 +1,6 @@
 ﻿using PepperDash.Essentials.Core;
 
-namespace ApcEpi.JoinMaps
+namespace PepperDash.Essentials.Plugins
 {
     public class ApDeviceJoinMap : JoinMapBaseAdvanced
     {

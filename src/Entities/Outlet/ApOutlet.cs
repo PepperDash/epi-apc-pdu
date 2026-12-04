@@ -1,13 +1,10 @@
 ﻿using System;
-using ApcEpi.Abstractions;
-using ApcEpi.Services.NameCommands;
 using Crestron.SimplSharp;
 using PepperDash.Core;
 using PepperDash.Essentials.Core;
-using PepperDash_Essentials_Core.Devices;
 
 
-namespace ApcEpi.Entities.Outlet
+namespace PepperDash.Essentials.Plugins
 {
 
     public class ApOutlet : IApOutlet
@@ -24,8 +21,10 @@ namespace ApcEpi.Entities.Outlet
             Name = name;
             OutletIndex = outletIndex;
             PowerCycleTimeMs = powerCycleTimeMs;
+            // Keyed on the unique outlet key, not the display name: v3 FeedbackCollection throws
+            // on duplicate (case-insensitive) keys, and two outlets can share a display name.
             NameFeedback = new StringFeedback(
-                name, 
+                Key + "-Name",
                 () => String.IsNullOrEmpty(Name) ? string.Empty : Name);
 
             _online = new ApOutletOnline(key, name, outletIndex);

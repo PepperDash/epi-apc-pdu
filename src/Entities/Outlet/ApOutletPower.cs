@@ -1,10 +1,8 @@
-﻿using ApcEpi.Services.PowerCommands;
-using ApcEpi.Services.StatusCommands;
-using Crestron.SimplSharp;
+﻿using Crestron.SimplSharp;
 using PepperDash.Core;
 using PepperDash.Essentials.Core;
 
-namespace ApcEpi.Entities.Outlet
+namespace PepperDash.Essentials.Plugins
 {
     public class ApOutletPower : IHasPowerControlWithFeedback, IKeyName
     {

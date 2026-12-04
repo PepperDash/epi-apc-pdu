@@ -1,15 +1,13 @@
 ﻿using System.Collections.Generic;
-using ApcEpi.Builders;
-using ApcEpi.Devices;
 using PepperDash.Essentials.Core;
 
-namespace ApcEpi.Factories
+namespace PepperDash.Essentials.Plugins
 {
     public class Ap89XxFactory : EssentialsPluginDeviceFactory<ApDevice>
     {
         public Ap89XxFactory()
         {
-            MinimumEssentialsFrameworkVersion = "1.15.0";
+            MinimumEssentialsFrameworkVersion = "3.3.1";
             TypeNames = new List<string>() { "Ap89xx" };
         }
 

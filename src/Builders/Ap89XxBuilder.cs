@@ -1,15 +1,10 @@
 ﻿using System.Linq;
-using ApcEpi.Abstractions;
-using ApcEpi.Config;
-using ApcEpi.Devices;
-using ApcEpi.Entities.Outlet;
 using Crestron.SimplSharp;
 using PepperDash.Core;
 using PepperDash.Essentials.Core;
 using PepperDash.Essentials.Core.Config;
-using PepperDash_Essentials_Core.Devices;
 
-namespace ApcEpi.Builders
+namespace PepperDash.Essentials.Plugins
 {
     public class Ap89XxBuilder : IApDeviceBuilder
     {

@@ -1,21 +1,15 @@
 ﻿using System;
 using System.Linq;
-using ApcEpi.Abstractions;
-using ApcEpi.Entities.Outlet;
-using ApcEpi.JoinMaps;
-using ApcEpi.Services.StatusCommands;
 using Crestron.SimplSharp;
 using Crestron.SimplSharpPro.DeviceSupport;
-using Crestron.SimplSharp.Ssh;
 using PepperDash.Core;
+using PepperDash.Core.Logging;
 using PepperDash.Essentials.Core;
 using PepperDash.Essentials.Core.Bridges;
 using Feedback = PepperDash.Essentials.Core.Feedback;
-using PepperDash_Essentials_Core.Devices;
-using ApcEpi.Config;
 
 
-namespace ApcEpi.Devices
+namespace PepperDash.Essentials.Plugins
 {
     public class ApDevice : EssentialsBridgeableDevice, IOutletName, IOutletPower, IOutletOnline, IHasControlledPowerOutlets
     {
@@ -66,9 +60,9 @@ namespace ApcEpi.Devices
                 240000,
                 () =>
                 {
-                    //Debug.Console(2, this, "Polling for status");
+                    //this.LogVerbose("Polling for status");
 
-                    //Debug.Console(2, this, "Block Poll?: {0}", _config.Control.Method == eControlMethod.Tcpip && !_loggedIn);
+                    //this.LogVerbose("Block Poll?: {BlockPoll}", _config.Control.Method == eControlMethod.Tcpip && !_loggedIn);
 
                     if (_config.Control.Method == eControlMethod.Tcpip && !_loggedIn) return;
 
@@ -119,7 +113,7 @@ namespace ApcEpi.Devices
             };
         }
 
-        public override void Initialize()
+        protected override void Initialize()
         {
             _comms.Connect();
 
@@ -131,7 +125,7 @@ namespace ApcEpi.Devices
         {
             if (e.Text.Contains("User Name"))
             {
-                Debug.Console(2, this, "Attempting to Log in...");
+                this.LogDebug("Attempting to Log in...");
                 SendText(_username);
                 return;
             }
@@ -143,7 +137,7 @@ namespace ApcEpi.Devices
             else if (e.Text.Contains("apc>"))
             {
                 if (!_loggedIn)
-                    Debug.Console(2, this, "Logged in Successfully.");
+                    this.LogDebug("Logged in Successfully.");
 
                 _loggedIn = true;
                 CommunicationMonitor.Start();
@@ -181,16 +175,14 @@ namespace ApcEpi.Devices
                 }
                 else
                 {
-                    Debug.Console(1,
-                        "Not sure where to go with this response: {0}",
-                        response);
+                    this.LogDebug("Not sure where to go with this response: {Response}", response);
                 }
 
                 apOutlet.SetIsOnline();
             }
             catch (Exception ex)
             {
-                Debug.Console(1, this, "Error processing response: {0}{1}", response, ex.Message);
+                this.LogWarning("Error processing response: {Response} {Error}", response, ex.Message);
             }
         }
 
@@ -207,7 +199,7 @@ namespace ApcEpi.Devices
             get { return _monitor.IsOnlineFeedback; }
         }
 
-        public override bool CustomActivate()
+        protected override bool CustomActivate()
         {
             foreach (var o in PduOutlets.Select(outlet => outlet.Value).OfType<IApOutlet>())
             {
@@ -230,13 +222,13 @@ namespace ApcEpi.Devices
                             return;
 
                         if (fb is BoolFeedback)
-                            Debug.Console(1, this, "Received update from {0} | {1}", fb.Key, fb.BoolValue);
+                            this.LogDebug("Received update from {FeedbackKey} | {Value}", fb.Key, fb.BoolValue);
 
                         if (fb is IntFeedback)
-                            Debug.Console(1, this, "Received update from {0} | {1}", fb.Key, fb.IntValue);
+                            this.LogDebug("Received update from {FeedbackKey} | {Value}", fb.Key, fb.IntValue);
 
                         if (fb is StringFeedback)
-                            Debug.Console(1, this, "Received update from {0} | {1}", fb.Key, fb.StringValue);
+                            this.LogDebug("Received update from {FeedbackKey} | {Value}", fb.Key, fb.StringValue);
                     };
             }
 
@@ -258,8 +250,8 @@ namespace ApcEpi.Devices
                 if (customJoins != null)
                     joinMap.SetCustomJoinData(customJoins);
 
-                Debug.Console(1, "Linking to Trilist '{0}'", trilist.ID.ToString("X"));
-                Debug.Console(1, "Linking to Bridge Type {0}", GetType().Name);
+                this.LogInformation("Linking to Trilist {TrilistId}", trilist.ID.ToString("X"));
+                this.LogInformation("Linking to Bridge Type {BridgeType}", GetType().Name);
 
                 trilist.OnlineStatusChange += (device, args) =>
                 {
@@ -282,8 +274,7 @@ namespace ApcEpi.Devices
 
                     var joinActual = outletIndex + joinMap.OutletName.JoinNumber;
 
-                    Debug.Console(2, this, "Linking Outlet Name Feedback | OutletIndex:{0}, Join:{1}", outletIndex,
-                        joinActual);
+                    this.LogDebug("Linking Outlet Name Feedback | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                     feedback.LinkInputSig(trilist.StringInput[joinActual]);
                 }
 
@@ -297,8 +288,7 @@ namespace ApcEpi.Devices
                         BoolFeedback feedback;
                         if (!TryGetOutletOnlineFeedback(outletIndex, out feedback))
                             continue;
-                        Debug.Console(2, this, "Linking Outlet Online Feedback | OutletIndex:{0}, Join:{1}", outletIndex,
-                            joinActual);
+                        this.LogDebug("Linking Outlet Online Feedback | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                         feedback.LinkInputSig(trilist.BooleanInput[joinActual]);
                         continue;
                     }
@@ -315,12 +305,10 @@ namespace ApcEpi.Devices
 
                     var joinActual = outletIndex + joinMap.OutletPowerOn.JoinNumber;
 
-                    Debug.Console(2, this, "Linking Outlet PowerIsOn Feedback | OutletIndex:{0}, Join:{1}", outletIndex,
-                        joinActual);
+                    this.LogDebug("Linking Outlet PowerIsOn Feedback | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                     feedback.LinkInputSig(trilist.BooleanInput[joinActual]);
 
-                    Debug.Console(2, this, "Linking Outlet PowerOn Method | OutletIndex:{0}, Join:{1}", outletIndex,
-                        joinActual);
+                    this.LogDebug("Linking Outlet PowerOn Method | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                     trilist.SetSigTrueAction(joinActual, () => TurnOutletOn(outletIndex));
                 }
 
@@ -333,8 +321,7 @@ namespace ApcEpi.Devices
 
                     var joinActual = outletIndex + joinMap.OutletPowerOff.JoinNumber;
 
-                    Debug.Console(2, this, "Linking Outlet PowerOff Method | OutletIndex:{0}, Join:{1}", outletIndex,
-                        joinActual);
+                    this.LogDebug("Linking Outlet PowerOff Method | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                     trilist.SetSigTrueAction(joinActual, () => TurnOutletOff(outletIndex));
                 }
 
@@ -347,8 +334,7 @@ namespace ApcEpi.Devices
 
                     var joinActual = outletIndex + joinMap.OutletPowerToggle.JoinNumber;
 
-                    Debug.Console(2, this, "Linking Outlet PowerToggle Method | OutletIndex:{0}, Join:{1}", outletIndex,
-                        joinActual);
+                    this.LogDebug("Linking Outlet PowerToggle Method | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                     trilist.SetSigTrueAction(joinActual, () => ToggleOutletPower(outletIndex));
                 }
             }
@@ -364,8 +350,8 @@ namespace ApcEpi.Devices
                 if (customJoins != null)
                     joinMap.SetCustomJoinData(customJoins);
 
-                Debug.Console(1, "Linking to Trilist '{0}'", trilist.ID.ToString("X"));
-                Debug.Console(1, "Linking to Bridge Type {0}", GetType().Name);
+                this.LogInformation("Linking to Trilist {TrilistId}", trilist.ID.ToString("X"));
+                this.LogInformation("Linking to Bridge Type {BridgeType}", GetType().Name);
 
                 trilist.OnlineStatusChange += (device, args) =>
                 {
@@ -388,8 +374,7 @@ namespace ApcEpi.Devices
 
                     var joinActual = outletIndex + joinMap.OutletName.JoinNumber;
 
-                    Debug.Console(2, this, "Linking Outlet Name Feedback | OutletIndex:{0}, Join:{1}", outletIndex,
-                        joinActual);
+                    this.LogDebug("Linking Outlet Name Feedback | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                     feedback.LinkInputSig(trilist.StringInput[joinActual]);
                 }
 
@@ -403,12 +388,10 @@ namespace ApcEpi.Devices
 
                     var joinActual = outletIndex + joinMap.OutletPowerOn.JoinNumber;
 
-                    Debug.Console(2, this, "Linking Outlet PowerIsOn Feedback | OutletIndex:{0}, Join:{1}", outletIndex,
-                        joinActual);
+                    this.LogDebug("Linking Outlet PowerIsOn Feedback | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                     feedback.LinkInputSig(trilist.BooleanInput[joinActual]);
 
-                    Debug.Console(2, this, "Linking Outlet PowerOn Method | OutletIndex:{0}, Join:{1}", outletIndex,
-                        joinActual);
+                    this.LogDebug("Linking Outlet PowerOn Method | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                     trilist.SetSigTrueAction(joinActual, () => TurnOutletOn(outletIndex));
                 }
 
@@ -421,8 +404,7 @@ namespace ApcEpi.Devices
 
                     var joinActual = outletIndex + joinMap.OutletPowerOff.JoinNumber;
 
-                    Debug.Console(2, this, "Linking Outlet PowerOff Method | OutletIndex:{0}, Join:{1}", outletIndex,
-                        joinActual);
+                    this.LogDebug("Linking Outlet PowerOff Method | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                     trilist.SetSigTrueAction(joinActual, () => TurnOutletOff(outletIndex));
                 }
 
@@ -435,8 +417,7 @@ namespace ApcEpi.Devices
 
                     var joinActual = outletIndex + joinMap.OutletPowerCycle.JoinNumber;
 
-                    Debug.Console(2, this, "Linking Outlet PowerToggle Method | OutletIndex:{0}, Join:{1}", outletIndex,
-                        joinActual);
+                    this.LogDebug("Linking Outlet PowerToggle Method | OutletIndex:{OutletIndex}, Join:{Join}", outletIndex, joinActual);
                     trilist.SetSigTrueAction(joinActual, () => OutletPowerCycle(outletIndex));
                 }
             }
@@ -451,7 +432,7 @@ namespace ApcEpi.Devices
                 return;
             }
 
-            Debug.Console(1, this, "Outlet at index-{0} does not exist", outletIndex);
+            this.LogWarning("Outlet at index-{OutletIndex} does not exist", outletIndex);
 
         }
 
@@ -464,7 +445,7 @@ namespace ApcEpi.Devices
                 return;
             }
 
-            Debug.Console(1, this, "Outlet at index-{0} does not exist", outletIndex);
+            this.LogWarning("Outlet at index-{OutletIndex} does not exist", outletIndex);
         }
 
         public bool TryGetOutletNameFeedback(uint outletIndex, out StringFeedback result)
@@ -511,7 +492,7 @@ namespace ApcEpi.Devices
                 return;
             }
 
-            Debug.Console(1, this, "Outlet at index-{0} does not exist", outletIndex);
+            this.LogWarning("Outlet at index-{OutletIndex} does not exist", outletIndex);
         }
 
         public void TurnOutletOn(uint outletIndex)
@@ -523,7 +504,7 @@ namespace ApcEpi.Devices
                 return;
             }
 
-            Debug.Console(1, this, "Outlet at index-{0} does not exist", outletIndex);
+            this.LogWarning("Outlet at index-{OutletIndex} does not exist", outletIndex);
         }
 
 
