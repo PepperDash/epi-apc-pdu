@@ -113,7 +113,7 @@ namespace PepperDash.Essentials.Plugins
             };
         }
 
-        protected override void Initialize()
+        public override void Initialize()
         {
             _comms.Connect();
 
@@ -199,7 +199,7 @@ namespace PepperDash.Essentials.Plugins
             get { return _monitor.IsOnlineFeedback; }
         }
 
-        protected override bool CustomActivate()
+        public override bool CustomActivate()
         {
             foreach (var o in PduOutlets.Select(outlet => outlet.Value).OfType<IApOutlet>())
             {
